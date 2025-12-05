@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generative BI - AI Analytics</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+    
+    <link rel="stylesheet" href="/static/css/style.css">
+    
+    <script src="/static/js/app.js" defer></script>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <nav class="bg-white/80 backdrop-blur-md border-b border-gray-200 sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center max-w-6xl">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 text-white p-2 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    </svg>
+                </div>
+                <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-violet-600">
+                    Generative BI
+                </h1>
+            </div>
+            <a href="#" class="text-sm font-medium text-gray-500 hover:text-indigo-600 transition">Documentación</a>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-6 py-10 max-w-6xl flex-grow">
+        
+        <div class="text-center mb-12">
+            <h2 class="text-4xl font-bold text-slate-900 mb-4">Transforma tus datos en historias</h2>
+            <p class="text-lg text-slate-500 max-w-2xl mx-auto">Sube tu archivo CSV o Excel y deja que nuestra Inteligencia Artificial analice, interprete y visualice la información clave por ti.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+            
+            <div class="lg:col-span-1">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 h-full flex flex-col">
+                    <h3 class="font-semibold text-slate-700 mb-4 flex items-center gap-2">
+                        <span class="bg-indigo-100 text-indigo-700 w-6 h-6 flex items-center justify-center rounded-full text-xs">1</span>
+                        Cargar Datos
+                    </h3>
+                    
+                    <label for="fileInput" class="file-drop-zone flex-grow flex flex-col items-center justify-center p-8 rounded-2xl cursor-pointer bg-slate-50 min-h-[160px]">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-indigo-400 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                        </svg>
+                        <span class="text-sm font-medium text-slate-600">Click para subir CSV/Excel</span>
+                        <span id="fileName" class="text-xs text-slate-400 mt-2 text-center overflow-hidden w-full text-ellipsis whitespace-nowrap">Sin archivo seleccionado</span>
+                        <input type="file" id="fileInput" class="hidden" accept=".csv, .xlsx, .xls"/>
+                    </label>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 h-full flex flex-col relative">
+                    <div id="promptOverlay" class="absolute inset-0 bg-white/60 backdrop-blur-[1px] z-10 rounded-2xl flex items-center justify-center cursor-not-allowed">
+                        <span class="text-slate-500 font-medium bg-white px-4 py-2 rounded-lg shadow-sm border">Primero sube un archivo</span>
+                    </div>
+
+                    <h3 class="font-semibold text-slate-700 mb-4 flex items-center gap-2">
+                        <span class="bg-indigo-100 text-indigo-700 w-6 h-6 flex items-center justify-center rounded-full text-xs">2</span>
+                        Instrucción IA
+                    </h3>
+                    
+                    <textarea id="prompt" class="w-full flex-grow border border-slate-200 rounded-xl p-4 text-slate-700 focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none resize-none bg-slate-50 transition" placeholder="Ej: Analiza las ventas por región y muéstrame los productos top..."></textarea>
+                    
+                    <div class="mt-4 flex justify-end">
+                        <button id="generateBtn" onclick="generateDashboard()" disabled class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-xl font-semibold shadow-lg shadow-indigo-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+                            </svg>
+                            Generar Dashboard
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="loadingIndicator" class="hidden flex-col items-center justify-center py-12">
+            <div class="loader mb-4"></div>
+            <p class="text-indigo-800 font-medium animate-pulse">La IA está analizando tus datos...</p>
+        </div>
+
+        <div id="dashboard" class="grid grid-cols-1 md:grid-cols-2 gap-8 pb-12">
+            </div>
+
+    </main>
+
+    <footer class="bg-white border-t border-gray-200 py-6 text-center text-slate-400 text-sm">
+        <p>&copy; 2025 Generative BI Power by Gemini & Flask</p>
+    </footer>
+
+</body>
+</html>
